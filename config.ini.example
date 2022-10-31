@@ -1,0 +1,18 @@
+; Levels
+; CRITICAL 50 
+; ERROR 40 
+; WARNING 30 
+; INFO 20 
+; DEBUG 10
+; default: ERROR
+[LOG]
+LEVEL = 10 
+FILENAME = /dev/stdout
+
+[SIGER]
+TOKEN = 
+URL = https://api.siger.com.br/api/v1/get-list
+
+[CRM]
+TOKEN =
+URL = https://crm.rdstation.com/api/v1
