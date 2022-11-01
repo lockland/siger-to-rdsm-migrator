@@ -41,6 +41,6 @@ class Sqlite:
   def register_processing_date(self):
     result = self.cur.execute('SELECT * FROM system')
     if result.fetchone():
-      self.cur.execute("UPDATE system SET processed_at = datetime('now')")
+      self.cur.execute("UPDATE system SET processed_at = datetime(CURRENT_TIMESTAMP, 'localtime')")
     else:
-      self.cur.execute("INSERT INTO system (processed_at) VALUES (datetime('now'))")
+      self.cur.execute("INSERT INTO system (processed_at) VALUES (datetime(CURRENT_TIMESTAMP, 'localtime'))")
