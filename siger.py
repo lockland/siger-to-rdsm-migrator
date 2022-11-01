@@ -5,24 +5,39 @@ import logging
 class SigerClient:
 
   def __init__(self, config):
-    self.config = config['SIGER']
-    self.headers = {"Authorization": f"Bearer {self.config['TOKEN']}" }
+    self.token = config['SIGER']['TOKEN']
+    self.url = config['SIGER']['URL']
+    self.organization = config['SIGER']['ORGANIZATION']
+    self.headers = {"Authorization": f"Bearer {self.token}" }
 
-  def get(self, params):
-    return requests.get(self.config['URL'], params=params, headers=self.headers)
+  def ping(self):
+    params = {
+      "organization": self.organization,
+      "entity": "product",
+      "search": "code LT 1000"
+    }
+
+    response = self.get_one(params)
+    response.raise_for_status()
+
+  def get_list(self, params):
+    return requests.get(self.url + "/get-list", params=params, headers=self.headers)
+
+  def get_one(self, params):
+    return requests.get(self.url + "/get-one", params=params, headers=self.headers)
 
   def get_products(self):
     logging.info("Reading products from Siger")
     
     params = {
-      "organization": "PR1",
+      "organization": self.organization,
       "entity": "product",
       "search": "code EQ 1",
       "fields": "code, description, completeDescription, acquisitionCost",
       "page": 0
     }
 
-    response = self.get(params)
+    response = self.get_list(params)
     logging.debug("Response from product CRM API: {}".format(response.json()))
     
     response.raise_for_status()

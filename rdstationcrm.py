@@ -5,10 +5,11 @@ import logging
 class RDStationCRMClient:
 
   def __init__(self, config):
-    self.config = config['CRM']
+    self.token = config['CRM']['TOKEN']
+    self.url = config['CRM']['URL']
 
   def ping(self):
-    response = requests.get(self.config['URL'] + "/token/check?token=" + self.config['TOKEN'])
+    response = requests.get(self.url + "/token/check?token=" + self.token)
     response.raise_for_status()
 
 
@@ -25,7 +26,7 @@ class RDStationCRMClient:
 
     logging.debug("Product Request PAYLOAD: {}".format(payload))
     
-    response = requests.post(self.config['URL'] + "/products?token=" + self.config['TOKEN'], json=payload)
+    response = requests.post(self.url + "/products?token=" + self.token, json=payload)
     logging.debug("Response from product CRM API: {}".format(response.json()))
 
     response.raise_for_status()
