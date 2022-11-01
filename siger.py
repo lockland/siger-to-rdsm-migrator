@@ -38,7 +38,7 @@ class SigerClient:
     }
 
     response = self.get_list(params)
-    logging.debug("Response from product CRM API: {}".format(response.json()))
+    logging.debug("Response from Siger product API: {}".format(response.json()))
     
     response.raise_for_status()
     return response

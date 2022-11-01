@@ -27,7 +27,7 @@ class RDStationCRMClient:
     logging.debug("Product Request PAYLOAD: {}".format(payload))
     
     response = requests.post(self.url + "/products?token=" + self.token, json=payload)
-    logging.debug("Response from product CRM API: {}".format(response.json()))
+    logging.debug("Response from CRM product API: {}".format(response.json()))
 
     response.raise_for_status()
     return response
@@ -46,9 +46,7 @@ class RDStationCRMClient:
     logging.debug("Product Request PAYLOAD: {}".format(payload))
     
     response = requests.put(self.url + "/products/" + crm_id + "?token=" + self.token, json=payload)
-    logging.debug("Response from product CRM API: {}".format(response.json()))
+    logging.debug("Response from CRM product API: {}".format(response.json()))
 
     response.raise_for_status()
     return response
-
-
