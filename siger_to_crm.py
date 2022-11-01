@@ -28,18 +28,17 @@ def main():
   db.register_processing_date()
 
   siger_client = SigerClient(config)
-  #status_code = 200
-  content = []
-  #while status_code == 200:
-  siger_result = siger_client.get_products().json()
-  #  status_code = r.status_code
-  #  params['page'] = params['page'] + 1
-
   crm_client = RDStationCRMClient(config)
+
+  siger_client.ping()
+  crm_client.ping()
+
+  siger_result = siger_client.get_products().json()
+
 
   try:
     crm_result = crm_client.create_product(siger_result['content'][0]).json()
-    logging.debug(crm_result)
+
   except Exception as error:
     logging.error("could not create product")
     logging.error(error)
