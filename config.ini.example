@@ -7,11 +7,14 @@
 ; default: ERROR
 [LOG]
 LEVEL = 10 
-FILENAME = /dev/stdout
+
+; use stdout to print on console output 
+FILENAME = stdout
 
 [SIGER]
 TOKEN = 
-URL = https://api.siger.com.br/api/v1/get-list
+URL = https://api.siger.com.br/api/v1
+ORGANIZATION = SCH
 
 [CRM]
 TOKEN =
