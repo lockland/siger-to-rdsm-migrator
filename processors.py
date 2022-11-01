@@ -16,11 +16,11 @@ class ProductProcessor:
         for product in siger_result["content"]:
             try:
                 res = self.db.execute(
-                    "SELECT * FROM products WHERE crm_id = ?", (product["code"],)
+                    "SELECT siger_id, crm_id FROM products WHERE siger_id = ?", (product["code"],)
                 )
                 data = res.fetchone()
 
-                siger_id, crm_id, processed_at = data if data else (None, None, None)
+                siger_id, crm_id = data if data else (None, None)
 
                 if siger_id and crm_id:
                     self.crm_client.update_product(product, crm_id)
