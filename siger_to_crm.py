@@ -6,46 +6,55 @@ from database import Sqlite
 from configparser import ConfigParser
 from siger import SigerClient
 from rdstationcrm import RDStationCRMClient
-from processors import * 
+from processors import *
 
 DIR = os.path.dirname(__file__)
-DATABASE_PATH = f'./{DIR}/db.sqlite'
-CONFIG_FILE = f'./{DIR}/config.ini'
+DATABASE_PATH = f"./{DIR}/db.sqlite"
+CONFIG_FILE = f"./{DIR}/config.ini"
+
 
 def main():
-  parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser()
 
-  parser.add_argument("--entity", help="define which entity will be processed [product]")
+    parser.add_argument(
+        "--entity", help="define which entity will be processed [product]"
+    )
 
-  args = parser.parse_args()
+    args = parser.parse_args()
 
-  config = ConfigParser()
-  config.read(CONFIG_FILE)
+    config = ConfigParser()
+    config.read(CONFIG_FILE)
 
-  logging.basicConfig(
-    level=config['LOG'].getint('LEVEL'),
-    filename= None if 'stdout' == config['LOG']['FILENAME'] else config['LOG']['FILENAME'],
-    format="%(asctime)s <%(levelname)s>: %(message)s"
-  )
+    if "stdout" == config["LOG"]["FILENAME"]:
+        filename = None
+    else:
+        filename = config["LOG"]["FILENAME"]
 
-  logging.debug(f'Database path: {DATABASE_PATH}')
+    logging.basicConfig(
+        level=config["LOG"].getint("LEVEL"),
+        filename=filename,
+        format="%(asctime)s <%(levelname)s>: %(message)s",
+    )
 
-  db = Sqlite(DATABASE_PATH)
-  db.register_processing_date()
+    logging.debug(f"Database path: {DATABASE_PATH}")
 
-  siger_client = SigerClient(config)
-  crm_client = RDStationCRMClient(config)
+    db = Sqlite(DATABASE_PATH)
+    db.register_processing_date()
 
-  siger_client.ping()
-  crm_client.ping()
+    siger_client = SigerClient(config)
+    crm_client = RDStationCRMClient(config)
 
-  if 'product' == args.entity:
-    ProductProcessor(siger_client, crm_client, db).run()
-  else:
-    print('Invalid entity')
-    exit()
+    siger_client.ping()
+    crm_client.ping()
 
-  db.close()
+    if "product" == args.entity:
+        ProductProcessor(siger_client, crm_client, db).run()
+    else:
+        print("Invalid entity")
+        exit()
+
+    db.close()
+
 
 if __name__ == "__main__":
-  main()
+    main()
