@@ -13,13 +13,27 @@ DATABASE_PATH = f"./{DIR}/db.sqlite"
 CONFIG_FILE = f"./{DIR}/config.ini"
 
 
+def processAllEntities(siger_client, crm_client, db, process_flag):
+    res = "y" if process_flag else input("Do you really want to import all entities? (N/y)")
+
+    if "y" != res.lower():
+        exit()
+
+    logging.info("Processing entities...")
+    exit()  # REMOVE THIS LINE ON PRODUCTION
+    ProductProcessor(siger_client, crm_client, db).run()
+    OrganizationProcessor(siger_client, crm_client, db).run()
+    CustomerProcessor(siger_client, crm_client, db).run()
+
+
 def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
-        "--entity",
-        help="define which entity will be processed [products, customers, organizations]",
+        "--entity", help="define which entity will be processed", choices=["products", "customers", "organizations"]
     )
+
+    parser.add_argument("--all", help="process all entities sequentially", action="store_true")
 
     args = parser.parse_args()
 
@@ -53,8 +67,7 @@ def main():
     elif "organizations" == args.entity:
         OrganizationProcessor(siger_client, crm_client, db).run()
     else:
-        print("Invalid entity")
-        exit()
+        processAllEntities(siger_client, crm_client, db, args.all)
 
     db.register_processing_date()
     db.close()
