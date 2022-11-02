@@ -38,8 +38,6 @@ def main():
     logging.debug(f"Database path: {DATABASE_PATH}")
 
     db = Sqlite(DATABASE_PATH)
-    db.register_processing_date()
-
     siger_client = SigerClient(config)
     crm_client = RDStationCRMClient(config)
 
@@ -54,6 +52,7 @@ def main():
         print("Invalid entity")
         exit()
 
+    db.register_processing_date()
     db.close()
 
 
