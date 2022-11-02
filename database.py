@@ -43,3 +43,6 @@ class Sqlite:
             self.cur.execute("UPDATE system SET processed_at = datetime(CURRENT_TIMESTAMP, 'localtime')")
         else:
             self.cur.execute("INSERT INTO system (processed_at) VALUES (datetime(CURRENT_TIMESTAMP, 'localtime'))")
+
+    def processed_at(self):
+        return self.cur.execute("SELECT STRFTIME('%d/%m/%Y', processed_at), TIME(processed_at) FROM system")
