@@ -42,3 +42,34 @@ class SigerClient:
 
         response.raise_for_status()
         return response
+
+    def get_customers(self):
+        logging.info("Reading customerContacts from Siger")
+
+        fields = [
+            "customer.name",
+            "customer.code",
+            "customer.longDescription",
+            "name",
+            "email",
+            "privateEmail",
+            # "birthDate",
+            "cellPhoneNumber",
+            "phoneNumber",
+            "ative",
+            "nickname",
+        ]
+        params = {
+            "organization": self.organization,
+            "entity": "customerContacts",
+            "search": "customer.code EQ 1 AND ative EQ 1",
+            "fields": ", ".join(fields),
+        }
+
+        response = self.get_list(params)
+        logging.debug(
+            "Response from Siger customerContacts API: {}".format(response.json())
+        )
+
+        response.raise_for_status()
+        return response

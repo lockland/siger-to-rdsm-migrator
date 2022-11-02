@@ -1,6 +1,9 @@
 import requests
 import os
 import logging
+import functools
+
+from requests.exceptions import HTTPError
 
 
 class RDStationCRMClient:
@@ -28,10 +31,12 @@ class RDStationCRMClient:
         response = requests.post(
             self.url + "/products?token=" + self.token, json=payload
         )
-        logging.debug("Response from CRM product API: {}".format(response.json()))
+
+        result = response.json()
+        logging.debug("Response from CRM product API: {}".format(result))
 
         response.raise_for_status()
-        return response
+        return result
 
     def update_product(self, product, crm_id):
         logging.info("Updating product [{}] on CRM".format(product["description"]))
@@ -49,7 +54,71 @@ class RDStationCRMClient:
         response = requests.put(
             self.url + "/products/" + crm_id + "?token=" + self.token, json=payload
         )
-        logging.debug("Response from CRM product API: {}".format(response.json()))
+
+        result = response.json()
+        logging.debug("Response from CRM product API: {}".format(result))
 
         response.raise_for_status()
-        return response
+        return result
+
+    def create_organization(self, organization):
+        logging.info("Creating organization [{}] on CRM".format(organization["name"]))
+
+        payload = {
+            "organization": {
+                "name": organization["name"],
+                "resume": organization["longDescription"],
+            }
+        }
+
+        logging.debug("Organization Request PAYLOAD: {}".format(payload))
+
+        error = None
+        for i in range(5):  # retry at leat 5 times to insert organization
+            try:
+                response = requests.post(
+                    self.url + "/organizations?token=" + self.token, json=payload
+                )
+                response.raise_for_status()
+                result = response.json()
+                logging.debug("Response from CRM organization API: {}".format(result))
+
+                return result
+            except HTTPError as er:
+                error = er
+                logging.error(error)
+        else:
+            raise error
+
+    def create_contact(self, contact, organization_id):
+        logging.info("Creating contact [{}] on CRM".format(contact["name"]))
+
+        emails = functools.reduce(
+            lambda acc, value: acc + ([{"email": value}] if "@" in str(value) else []),
+            contact.values(),
+            [],
+        )
+
+        payload = {
+            "contact": {
+                "name": contact["name"],
+                "organization_id": organization_id,
+                "emails": emails,
+                "phones": [
+                    {"phone": contact["cellPhoneNumber"]},
+                    {"phone": contact["phoneNumber"]},
+                ],
+            }
+        }
+
+        logging.debug("Contact Request PAYLOAD: {}".format(payload))
+
+        response = requests.post(
+            self.url + "/contacts?token=" + self.token, json=payload
+        )
+
+        result = response.json()
+        logging.debug("Response from CRM contact API: {}".format(result))
+
+        response.raise_for_status()
+        return result

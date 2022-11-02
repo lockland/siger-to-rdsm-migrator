@@ -12,12 +12,11 @@ DIR = os.path.dirname(__file__)
 DATABASE_PATH = f"./{DIR}/db.sqlite"
 CONFIG_FILE = f"./{DIR}/config.ini"
 
-
 def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
-        "--entity", help="define which entity will be processed [product]"
+        "--entity", help="define which entity will be processed [products, customers]"
     )
 
     args = parser.parse_args()
@@ -47,8 +46,10 @@ def main():
     siger_client.ping()
     crm_client.ping()
 
-    if "product" == args.entity:
+    if "products" == args.entity:
         ProductProcessor(siger_client, crm_client, db).run()
+    elif "customers" == args.entity:
+        CustomerProcessor(siger_client, crm_client, db).run()
     else:
         print("Invalid entity")
         exit()
