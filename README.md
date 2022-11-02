@@ -1,29 +1,68 @@
-# README #
+Para realizar a instalação do projeto devemos seguir os seguintes passos:
 
-This README would normally document whatever steps are necessary to get your application up and running.
+## 1. Criando o banco de dados sqlite
+ 
+```bash
+$ cat schema.sql | sqlite3 db.sqlite
+```
 
-### What is this repository for? ###
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+## 2. Criando arquivo de configuração.
 
-### How do I get set up? ###
+O arquivo de configuração é onde conseguimos definir os tokens de acesso,
+as urls, o nível de debug e o arquivo para onde queremos direcionar os
+logs.
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+Caso queira direcionar os log para a saida padrão do console, basta setar
+o `FILENAME` para `stdout`
 
-### Contribution guidelines ###
+```bash
+cp -a config.ini.example config.ini
+```
 
-* Writing tests
-* Code review
-* Other guidelines
+Após a cópia, edite o arquivo `config.ini` adicionando as informações
+necessárias.
 
-### Who do I talk to? ###
+## 3. Rodando o programa.
 
-* Repo owner or admin
-* Other community or team contact
+Com os passos anteriores executados podemos então rodar o programa.
+
+```
+$ python main.py --help
+
+usage: main.py [-h] [--entity {products,customers,organizations}] [--all]
+               [--date DATE] [--time TIME]
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --entity {products,customers,organizations}
+                        define which entity will be processed
+  --all                 process all entities sequentially
+  --date DATE           date to start processing example: 01/12/2022
+  --time TIME           time to start processing example: 14:20:01
+```
+
+Caso queria rodar a integração para apenas uma entidade pode-se utilizar o
+comando da seguinte forma:
+
+```
+$ python main.py --entity <NOME DA ENTIDADE AQUI>
+```
+
+Caso queria rodar a integração para todas as entidades pode-se utilizar o
+comando da seguinte forma:
+
+```
+$ python main.py --all
+```
+
+### Importante lembrar que a execução para todas as entidades pode gerar problemas de timeout e rate limit nas APIS.
+
+
+Caso queria processar a(s) entidade(s) a partir de uma data e hora especifica 
+de modificação pode-se utilizar o comando da seguinte forma:
+
+```
+$ python main.py --entity <NOME DA ENTIDADE AQUI> --date '01/12/2022' --time '14:20:01'
+```
+
