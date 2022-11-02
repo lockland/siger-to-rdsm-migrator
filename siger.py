@@ -26,14 +26,14 @@ class SigerClient:
     def get_one(self, params):
         return requests.get(self.url + "/get-one", params=params, headers=self.headers)
 
-    def get_products(self):
+    def get_products(self, filter):
         logging.info("Reading products from Siger")
 
         params = {
             "organization": self.organization,
             "entity": "product",
-            "search": "code EQ 1",
-            "fields": "code, description, completeDescription, acquisitionCost",
+            "search": filter,
+            "fields": "code, description, completeDescription, acquisitionCost, lastChangeDate, lastChangeTime",
             "page": 0,
         }
 
@@ -43,7 +43,7 @@ class SigerClient:
         response.raise_for_status()
         return response
 
-    def get_customers(self):
+    def get_customers(self, filter):
         logging.info("Reading customerContacts from Siger")
 
         fields = [
@@ -51,16 +51,17 @@ class SigerClient:
             "name",
             "email",
             "privateEmail",
-            # "birthDate",
             "cellPhoneNumber",
             "phoneNumber",
             "ative",
             "nickname",
+            "lastChangeDate",
+            "lastChangeTime",
         ]
         params = {
             "organization": self.organization,
             "entity": "customerContacts",
-            "search": "customer.code EQ 1 AND ative EQ 1",
+            "search": f"{filter} AND ative EQ 1",
             "fields": ", ".join(fields),
         }
 
@@ -70,14 +71,14 @@ class SigerClient:
         response.raise_for_status()
         return response
 
-    def get_organizations(self):
+    def get_organizations(self, filter):
         logging.info("Reading customer(organizations) from Siger")
 
         params = {
             "organization": self.organization,
             "entity": "customer",
-            "search": "code EQ 1",
-            "fields": "name, code, longDescription",
+            "search": filter,
+            "fields": "name, code, longDescription, lastChangeDate, lastChangeTime",
         }
 
         response = self.get_list(params)

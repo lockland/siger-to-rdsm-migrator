@@ -13,17 +13,16 @@ DATABASE_PATH = f"./{DIR}/db.sqlite"
 CONFIG_FILE = f"./{DIR}/config.ini"
 
 
-def processAllEntities(siger_client, crm_client, db, process_flag):
+def processAllEntities(siger_client, crm_client, db, process_flag, datetime):
     res = "y" if process_flag else input("Do you really want to import all entities? (N/y)")
 
     if "y" != res.lower():
         exit()
 
     logging.info("Processing entities...")
-    exit()  # REMOVE THIS LINE ON PRODUCTION
-    ProductProcessor(siger_client, crm_client, db).run()
-    OrganizationProcessor(siger_client, crm_client, db).run()
-    CustomerProcessor(siger_client, crm_client, db).run()
+    ProductProcessor(siger_client, crm_client, db).run(datetime)
+    OrganizationProcessor(siger_client, crm_client, db).run(datetime)
+    CustomerProcessor(siger_client, crm_client, db).run(datetime)
 
 
 def main():
@@ -34,6 +33,8 @@ def main():
     )
 
     parser.add_argument("--all", help="process all entities sequentially", action="store_true")
+    parser.add_argument("--date", help="date to start processing example: 01/12/2022")
+    parser.add_argument("--time", help="time to start processing example: 14:20:01")
 
     args = parser.parse_args()
 
@@ -60,14 +61,16 @@ def main():
     siger_client.ping()
     crm_client.ping()
 
+    datetime = () if not (args.date and args.time) else (args.date, args.time)
+
     if "products" == args.entity:
-        ProductProcessor(siger_client, crm_client, db).run()
+        ProductProcessor(siger_client, crm_client, db).run(datetime)
     elif "customers" == args.entity:
-        CustomerProcessor(siger_client, crm_client, db).run()
+        CustomerProcessor(siger_client, crm_client, db).run(datetime)
     elif "organizations" == args.entity:
-        OrganizationProcessor(siger_client, crm_client, db).run()
+        OrganizationProcessor(siger_client, crm_client, db).run(datetime)
     else:
-        processAllEntities(siger_client, crm_client, db, args.all)
+        processAllEntities(siger_client, crm_client, db, args.all, datetime)
 
     db.register_processing_date()
     db.close()
