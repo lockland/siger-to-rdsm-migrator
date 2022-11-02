@@ -51,7 +51,8 @@ class CustomerProcessor:
 
         for contact in siger_result["content"]:
             try:
-                res = self.db.execute("""
+                res = self.db.execute(
+                    """
                     SELECT c.customer_code, c.crm_id, org.crm_id as organization_id
                     FROM organizations as org
                         LEFT JOIN customers as c

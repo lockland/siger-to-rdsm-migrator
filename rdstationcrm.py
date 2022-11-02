@@ -3,6 +3,7 @@ import os
 import logging
 import functools
 
+
 class RDStationCRMClient:
     def __init__(self, config):
         self.token = config["CRM"]["TOKEN"]
@@ -124,7 +125,7 @@ class RDStationCRMClient:
 
         response.raise_for_status()
         return result
-    
+
     def update_contact(self, contact, crm_id, organization_id):
         logging.info("Updating contact [{}] on CRM".format(contact["name"]))
 
