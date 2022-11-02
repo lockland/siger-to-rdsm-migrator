@@ -39,10 +39,6 @@ class ProductProcessor:
 
         siger_id, crm_id = data if data else (None, None)
 
-        # TODO: REMOVE THESE LINES ON PRODUCTION
-        print(product)
-        return
-
         if siger_id and crm_id:
             self.crm_client.update_product(product, crm_id)
         else:
@@ -76,16 +72,13 @@ class CustomerProcessor:
             FROM organizations as org
                 LEFT JOIN customers as c
             WHERE org.id = ?
+            LIMIT 1
             """,
             (contact["customer"]["code"],),
         )
         data = res.fetchone()
 
         customer_code, crm_id, organization_id = data if data else (None, None, None)
-
-        # TODO: REMOVE THESE LINES ON PRODUCTION
-        print(contact)
-        return
 
         if not organization_id:
             logging.error("organization_id not found customer_code [{}]".format(contact["customer"]["code"]))
@@ -129,10 +122,6 @@ class OrganizationProcessor:
         data = res.fetchone()
 
         id, crm_id = data if data else (None, None)
-
-        # TODO: REMOVE THESE LINES ON PRODUCTION
-        print(organization)
-        return
 
         if id and crm_id:
             self.crm_client.update_organization(organization, crm_id)

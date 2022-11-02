@@ -16,10 +16,16 @@ class Sqlite:
         self.connection = sqlite3.connect(filePath, isolation_level=None)
         self.cur = self.connection.cursor()
 
+    def dry_run_mode(self):
+        self.begin_transaction()
+
     def close(self):
         self.connection.close()
 
     def execute(self, query, new_data=()):
+        logging.info(query)
+        logging.debug(f"query data: {new_data}")
+
         if new_data:
             return self.cur.execute(query, new_data)
 
@@ -38,6 +44,8 @@ class Sqlite:
         return self.connection.rollback()
 
     def register_processing_date(self):
+        logging.info("Registering process date")
+
         result = self.cur.execute("SELECT * FROM system")
         if result.fetchone():
             self.cur.execute("UPDATE system SET processed_at = datetime(CURRENT_TIMESTAMP, 'localtime')")

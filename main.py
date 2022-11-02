@@ -33,6 +33,7 @@ def main():
     )
 
     parser.add_argument("--all", help="process all entities sequentially", action="store_true")
+    parser.add_argument("--dry-run", help="Test mode to help debuging without alter any platform", action="store_true")
     parser.add_argument("--date", help="date to start processing example: 01/12/2022")
     parser.add_argument("--time", help="time to start processing example: 14:20:01")
 
@@ -57,6 +58,10 @@ def main():
     db = Sqlite(DATABASE_PATH)
     siger_client = SigerClient(config)
     crm_client = RDStationCRMClient(config)
+
+    if args.dry_run:
+        db.dry_run_mode()
+        crm_client.dry_run_mode()
 
     siger_client.ping()
     crm_client.ping()
