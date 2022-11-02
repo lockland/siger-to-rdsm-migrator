@@ -47,9 +47,7 @@ class SigerClient:
         logging.info("Reading customerContacts from Siger")
 
         fields = [
-            "customer.name",
             "customer.code",
-            "customer.longDescription",
             "name",
             "email",
             "privateEmail",
@@ -67,9 +65,23 @@ class SigerClient:
         }
 
         response = self.get_list(params)
-        logging.debug(
-            "Response from Siger customerContacts API: {}".format(response.json())
-        )
+        logging.debug("Response from Siger customerContacts API: {}".format(response.json()))
+
+        response.raise_for_status()
+        return response
+
+    def get_organizations(self):
+        logging.info("Reading customer(organizations) from Siger")
+
+        params = {
+            "organization": self.organization,
+            "entity": "customer",
+            "search": "code EQ 1",
+            "fields": "name, code, longDescription",
+        }
+
+        response = self.get_list(params)
+        logging.debug("Response from Siger customer API: {}".format(response.json()))
 
         response.raise_for_status()
         return response

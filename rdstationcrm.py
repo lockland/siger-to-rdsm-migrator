@@ -3,9 +3,6 @@ import os
 import logging
 import functools
 
-from requests.exceptions import HTTPError
-
-
 class RDStationCRMClient:
     def __init__(self, config):
         self.token = config["CRM"]["TOKEN"]
@@ -28,9 +25,7 @@ class RDStationCRMClient:
 
         logging.debug("Product Request PAYLOAD: {}".format(payload))
 
-        response = requests.post(
-            self.url + "/products?token=" + self.token, json=payload
-        )
+        response = requests.post(self.url + "/products?token=" + self.token, json=payload)
 
         result = response.json()
         logging.debug("Response from CRM product API: {}".format(result))
@@ -51,9 +46,7 @@ class RDStationCRMClient:
 
         logging.debug("Product Request PAYLOAD: {}".format(payload))
 
-        response = requests.put(
-            self.url + "/products/" + crm_id + "?token=" + self.token, json=payload
-        )
+        response = requests.put(self.url + "/products/" + crm_id + "?token=" + self.token, json=payload)
 
         result = response.json()
         logging.debug("Response from CRM product API: {}".format(result))
@@ -73,22 +66,33 @@ class RDStationCRMClient:
 
         logging.debug("Organization Request PAYLOAD: {}".format(payload))
 
-        error = None
-        for i in range(5):  # retry at leat 5 times to insert organization
-            try:
-                response = requests.post(
-                    self.url + "/organizations?token=" + self.token, json=payload
-                )
-                response.raise_for_status()
-                result = response.json()
-                logging.debug("Response from CRM organization API: {}".format(result))
+        response = requests.post(self.url + "/organizations?token=" + self.token, json=payload)
 
-                return result
-            except HTTPError as er:
-                error = er
-                logging.error(error)
-        else:
-            raise error
+        result = response.json()
+        logging.debug("Response from CRM organization API: {}".format(result))
+
+        response.raise_for_status()
+        return result
+
+    def update_organization(self, organization, crm_id):
+        logging.info("Updating organization [{}] on CRM".format(organization["name"]))
+
+        payload = {
+            "organization": {
+                "name": organization["name"],
+                "resume": organization["longDescription"],
+            }
+        }
+
+        logging.debug("Organization Request PAYLOAD: {}".format(payload))
+
+        response = requests.put(self.url + "/organizations/" + crm_id + "?token=" + self.token, json=payload)
+
+        result = response.json()
+        logging.debug("Response from CRM organization API: {}".format(result))
+
+        response.raise_for_status()
+        return result
 
     def create_contact(self, contact, organization_id):
         logging.info("Creating contact [{}] on CRM".format(contact["name"]))
@@ -113,9 +117,7 @@ class RDStationCRMClient:
 
         logging.debug("Contact Request PAYLOAD: {}".format(payload))
 
-        response = requests.post(
-            self.url + "/contacts?token=" + self.token, json=payload
-        )
+        response = requests.post(self.url + "/contacts?token=" + self.token, json=payload)
 
         result = response.json()
         logging.debug("Response from CRM contact API: {}".format(result))
