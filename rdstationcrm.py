@@ -124,3 +124,34 @@ class RDStationCRMClient:
 
         response.raise_for_status()
         return result
+    
+    def update_contact(self, contact, crm_id, organization_id):
+        logging.info("Updating contact [{}] on CRM".format(contact["name"]))
+
+        emails = functools.reduce(
+            lambda acc, value: acc + ([{"email": value}] if "@" in str(value) else []),
+            contact.values(),
+            [],
+        )
+
+        payload = {
+            "contact": {
+                "name": contact["name"],
+                "contact_id": organization_id,
+                "emails": emails,
+                "phones": [
+                    {"phone": contact["cellPhoneNumber"]},
+                    {"phone": contact["phoneNumber"]},
+                ],
+            }
+        }
+
+        logging.debug("Contact Request PAYLOAD: {}".format(payload))
+
+        response = requests.put(self.url + "/contacts/" + crm_id + "?token=" + self.token, json=payload)
+
+        result = response.json()
+        logging.debug("Response from CRM contact API: {}".format(result))
+
+        response.raise_for_status()
+        return result

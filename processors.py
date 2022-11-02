@@ -51,39 +51,32 @@ class CustomerProcessor:
 
         for contact in siger_result["content"]:
             try:
-                res = self.db.execute(
-                    "SELECT customer_code, crm_id FROM customers WHERE id = ?",
+                res = self.db.execute("""
+                    SELECT c.customer_code, c.crm_id, org.crm_id as organization_id
+                    FROM organizations as org
+                        LEFT JOIN customers as c
+                    WHERE org.id = ?
+                    """,
                     (contact["customer"]["code"],),
                 )
                 data = res.fetchone()
 
-                customer_code, crm_id = data if data else (None, None)
+                customer_code, crm_id, organization_id = data if data else (None, None, None)
 
-                res = self.db.execute(
-                    "SELECT crm_id FROM organizations WHERE id = ?",
-                    (contact["customer"]["code"],),
-                )
-
-                data = res.fetchone()
-
-                if not data:
+                if not organization_id:
                     logging.error("organization_id not found customer_code [{}]".format(contact["customer"]["code"]))
                     return
 
-                (organization_id,) = data
-
                 if customer_code and crm_id:
-                    print(f"update, {organization_id}")
-                    # self.crm_client.update_product(product, crm_id)
+                    self.crm_client.update_contact(contact, crm_id, organization_id)
                 else:
-                    crm_contact = self.crm_client.create_contact(contact, crm_organization["_id"])
+                    crm_contact = self.crm_client.create_contact(contact, organization_id)
 
                     self.db.execute(
-                        "INSERT INTO customers (customer_code, crm_id, organization_id) VALUES (?, ?, ?)",
+                        "INSERT INTO customers (customer_code, crm_id) VALUES (?, ?)",
                         (
                             contact["customer"]["code"],
                             crm_contact["_id"],
-                            organization_id,
                         ),
                     )
 
