@@ -25,4 +25,7 @@ CREATE TABLE IF NOT EXISTS `organizations` (
     UNIQUE(id, crm_id)
 );
 
-REPLACE INTO products VALUES (1, "63612edae073540014f3686e", "2022-11-01"), (2, "63618b9dee9d740020423457", "2022-11-01")
+REPLACE INTO products VALUES (1, "63612edae073540014f3686e", "2022-11-01"), (2, "63618b9dee9d740020423457", "2022-11-01");
+
+DELETE FROM system;
+INSERT INTO system (processed_at) VALUES (datetime(CURRENT_TIMESTAMP, 'localtime'));
