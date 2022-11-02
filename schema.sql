@@ -1,20 +1,28 @@
 CREATE TABLE IF NOT EXISTS `system` (
-  processed_at TEXT NOT NULL
+    processed_at TEXT NOT NULL
 );
 
 
 CREATE TABLE IF NOT EXISTS `products` (
-	siger_id INTEGER NOT NULL,
-	crm_id TEXT NOT NULL,
-	processed_at TEXT DEFAULT CURRENT_DATE,
-  UNIQUE(siger_id, crm_id)
+    id INTEGER NOT NULL,
+    crm_id TEXT NOT NULL,
+    processed_at TEXT DEFAULT CURRENT_DATE,
+    UNIQUE(id, crm_id)
 );
+
 
 CREATE TABLE IF NOT EXISTS `customers` (
-	siger_id INTEGER NOT NULL,
-	crm_id TEXT NOT NULL,
-	organization_id TEXT NOT NULL,
-	processed_at TEXT DEFAULT CURRENT_DATE,
-  UNIQUE(siger_id, crm_id, organization_id)
+    customer_code INTEGER NOT NULL,
+    crm_id TEXT NOT NULL,
+    processed_at TEXT DEFAULT CURRENT_DATE,
+    UNIQUE(customer_code, crm_id)
 );
 
+CREATE TABLE IF NOT EXISTS `organizations` (
+    id INTEGER NOT NULL,
+    crm_id TEXT NOT NULL,
+    processed_at TEXT DEFAULT CURRENT_DATE,
+    UNIQUE(id, crm_id)
+);
+
+REPLACE INTO products VALUES (1, "63612edae073540014f3686e", "2022-11-01"), (2, "63618b9dee9d740020423457", "2022-11-01")
