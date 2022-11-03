@@ -6,6 +6,19 @@ from requests.exceptions import HTTPError
 FILTER_TEMPLATE = 'lastChangeDate GT "{}" AND lastChangeTime GT "{}"'
 
 
+def error_check(process_fn):
+    def wrapper(ref, entity):
+        try:
+            process_fn(ref, entity)
+        except HTTPError as error:
+            logging.error("could not save entity on {}".format(ref.__class__.__name__))
+            logging.error(error)
+        except sqlite3.IntegrityError as error:
+            pass
+
+    return wrapper
+
+
 class Filter:
     def __init__(self, database, datetime):
         date, time = datetime or database.processed_at().fetchone()
@@ -25,14 +38,9 @@ class ProductProcessor:
         siger_result = self.siger_client.get_products(Filter(self.db, datetime)).json()
 
         for product in siger_result["content"]:
-            try:
-                self.process(product)
-            except HTTPError as error:
-                logging.error("could not save product")
-                logging.error(error)
-            except sqlite3.IntegrityError as error:
-                pass
+            self.process(product)
 
+    @error_check
     def process(self, product):
         res = self.db.execute("SELECT id, crm_id FROM products WHERE id = ?", (product["code"],))
         data = res.fetchone()
@@ -56,15 +64,9 @@ class CustomerProcessor:
         siger_result = self.siger_client.get_customers(Filter(self.db, datetime)).json()
 
         for contact in siger_result["content"]:
-            try:
-                self.process(contact)
-            except HTTPError as error:
-                logging.error("could not save contact")
-                logging.error(error)
+            self.process(contact)
 
-            except sqlite3.IntegrityError as error:
-                pass
-
+    @error_check
     def process(self, contact):
         res = self.db.execute(
             """
@@ -108,15 +110,9 @@ class OrganizationProcessor:
         siger_result = self.siger_client.get_organizations(Filter(self.db, datetime)).json()
 
         for organization in siger_result["content"]:
-            try:
-                self.process(organization)
-            except HTTPError as error:
-                logging.error("could not save organization")
-                logging.error(error)
+            self.process(organization)
 
-            except sqlite3.IntegrityError as error:
-                pass
-
+    @error_check
     def process(self, organization):
         res = self.db.execute("SELECT id, crm_id FROM organizations WHERE id = ?", (organization["code"],))
         data = res.fetchone()
