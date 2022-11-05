@@ -17,7 +17,7 @@ DATABASE_PATH = f"./{DIR}/db.sqlite"
 CONFIG_FILE = f"./{DIR}/config.ini"
 
 
-def processAllEntities(siger_client, crm_client, db, process_flag, datetime):
+def process_all_entities(siger_client, crm_client, db, process_flag, datetime):
     res = "y" if process_flag else input("Do you really want to import all entities? (N/y)")
 
     if "y" != res.lower():
@@ -80,7 +80,7 @@ def main():
     elif "organizations" == args.entity:
         OrganizationProcessor(siger_client, crm_client, db).run(datetime)
     else:
-        processAllEntities(siger_client, crm_client, db, args.all, datetime)
+        process_all_entities(siger_client, crm_client, db, args.all, datetime)
 
     db.register_processing_date(start_time)
     db.close()
