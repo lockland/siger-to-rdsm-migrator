@@ -45,7 +45,7 @@ class Sqlite:
 
     def register_processing_date(self, datetime):
         logging.info("Registering process date")
-        str_date = datetime.strftime('%Y-%m-%d %H:%M:%S')
+        str_date = datetime.strftime("%Y-%m-%d %H:%M:%S")
         self.cur.execute(f"REPLACE INTO system (id, processed_at) VALUES (1, '{datetime}')")
 
     def processed_at(self):
