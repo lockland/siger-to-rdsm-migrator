@@ -1,7 +1,6 @@
 import requests
 import os
 import logging
-import functools
 import uuid
 
 
@@ -119,11 +118,7 @@ class RDStationCRMClient:
     def create_contact(self, contact, organization_id):
         logging.info("Creating contact [{}] on CRM".format(contact["name"]))
 
-        emails = functools.reduce(
-            lambda acc, value: acc + ([{"email": value}] if "@" in str(value) else []),
-            contact.values(),
-            [],
-        )
+        emails = [{"email": value} for value in contact.values() if "@" in str(value)]
 
         payload = {
             "contact": {
@@ -154,11 +149,7 @@ class RDStationCRMClient:
     def update_contact(self, contact, crm_id, organization_id):
         logging.info("Updating contact [{}] on CRM".format(contact["name"]))
 
-        emails = functools.reduce(
-            lambda acc, value: acc + ([{"email": value}] if "@" in str(value) else []),
-            contact.values(),
-            [],
-        )
+        emails = [{"email": value} for value in contact.values() if "@" in str(value)]
 
         payload = {
             "contact": {
