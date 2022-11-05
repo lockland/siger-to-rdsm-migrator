@@ -17,16 +17,16 @@ DATABASE_PATH = f"./{DIR}/db.sqlite"
 CONFIG_FILE = f"./{DIR}/config.ini"
 
 
-def process_all_entities(siger_client, crm_client, db, process_flag, datetime):
+def process_all_entities(siger_client, crm_client, db, process_flag, process_datetime):
     res = "y" if process_flag else input("Do you really want to import all entities? (N/y)")
 
     if "y" != res.lower():
         exit()
 
     logging.info("Processing entities...")
-    ProductProcessor(siger_client, crm_client, db).run(datetime)
-    OrganizationProcessor(siger_client, crm_client, db).run(datetime)
-    CustomerProcessor(siger_client, crm_client, db).run(datetime)
+    ProductProcessor(siger_client, crm_client, db).run(process_datetime)
+    OrganizationProcessor(siger_client, crm_client, db).run(process_datetime)
+    CustomerProcessor(siger_client, crm_client, db).run(process_datetime)
 
 
 def main():
@@ -71,16 +71,16 @@ def main():
     siger_client.ping()
     crm_client.ping()
 
-    datetime = () if not (args.date and args.time) else (args.date, args.time)
+    process_datetime = () if not (args.date and args.time) else (args.date, args.time)
 
     if "products" == args.entity:
-        ProductProcessor(siger_client, crm_client, db).run(datetime)
+        ProductProcessor(siger_client, crm_client, db).run(process_datetime)
     elif "customers" == args.entity:
-        CustomerProcessor(siger_client, crm_client, db).run(datetime)
+        CustomerProcessor(siger_client, crm_client, db).run(process_datetime)
     elif "organizations" == args.entity:
-        OrganizationProcessor(siger_client, crm_client, db).run(datetime)
+        OrganizationProcessor(siger_client, crm_client, db).run(process_datetime)
     else:
-        process_all_entities(siger_client, crm_client, db, args.all, datetime)
+        process_all_entities(siger_client, crm_client, db, args.all, process_datetime)
 
     db.register_processing_date(start_time)
     db.close()
