@@ -7,6 +7,7 @@ import argparse
 import sys
 from database import Sqlite
 from configparser import ConfigParser
+from datetime import datetime
 from siger import SigerClient
 from rdstationcrm import RDStationCRMClient
 from processors import *
@@ -29,6 +30,7 @@ def processAllEntities(siger_client, crm_client, db, process_flag, datetime):
 
 
 def main():
+    start_time = datetime.now()
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
@@ -80,7 +82,7 @@ def main():
     else:
         processAllEntities(siger_client, crm_client, db, args.all, datetime)
 
-    db.register_processing_date()
+    db.register_processing_date(start_time)
     db.close()
 
 

@@ -43,14 +43,10 @@ class Sqlite:
     def rollback(self):
         return self.connection.rollback()
 
-    def register_processing_date(self):
+    def register_processing_date(self, datetime):
         logging.info("Registering process date")
-
-        result = self.cur.execute("SELECT * FROM system")
-        if result.fetchone():
-            self.cur.execute("UPDATE system SET processed_at = datetime(CURRENT_TIMESTAMP, 'localtime')")
-        else:
-            self.cur.execute("INSERT INTO system (processed_at) VALUES (datetime(CURRENT_TIMESTAMP, 'localtime'))")
+        str_date = datetime.strftime('%Y-%m-%d %H:%M:%S')
+        self.cur.execute(f"REPLACE INTO system (id, processed_at) VALUES (1, '{datetime}')")
 
     def processed_at(self):
         return self.cur.execute("SELECT STRFTIME('%d/%m/%Y', processed_at), TIME(processed_at) FROM system")
