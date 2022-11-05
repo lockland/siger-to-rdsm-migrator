@@ -34,7 +34,9 @@ def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
-        "--entity", help="define which entity will be processed", choices=["products", "customers", "organizations"]
+        "--entity",
+        help="define which entity will be processed",
+        choices=["products", "customers", "organizations", "organizations:customers"],
     )
 
     parser.add_argument("--all", help="process all entities sequentially", action="store_true")
@@ -79,6 +81,9 @@ def main():
         CustomerProcessor(siger_client, crm_client, db).run(process_datetime)
     elif "organizations" == args.entity:
         OrganizationProcessor(siger_client, crm_client, db).run(process_datetime)
+    elif "organizations:customers" == args.entity:
+        OrganizationProcessor(siger_client, crm_client, db).run(process_datetime)
+        CustomerProcessor(siger_client, crm_client, db).run(process_datetime)
     else:
         process_all_entities(siger_client, crm_client, db, args.all, process_datetime)
 
