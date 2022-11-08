@@ -3,7 +3,7 @@ import sqlite3
 
 from requests.exceptions import HTTPError
 
-FILTER_TEMPLATE = 'lastChangeDate GT "{}" AND lastChangeTime GT "{}"'
+FILTER_TEMPLATE = 'lastChangeDate GT "{}" AND lastChangeTime GT {}'
 
 
 def error_check(process_fn):
@@ -23,6 +23,7 @@ class Filter:
     def __init__(self, database, datetime):
         date, time = datetime or database.processed_at().fetchone()
         self.filter = FILTER_TEMPLATE.format(date, time.replace(":", ""))
+        logging.info(f"Filter: {self.filter}")
 
     def __str__(self):
         return self.filter

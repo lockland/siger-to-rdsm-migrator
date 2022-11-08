@@ -34,7 +34,7 @@ class SigerClient:
             "entity": "product",
             "search": filter,
             "fields": "code, description, completeDescription, acquisitionCost, lastChangeDate, lastChangeTime",
-            "page": 0,
+            "sort": "lastChangeDate",
         }
 
         response = self.get_list(params)
@@ -63,6 +63,7 @@ class SigerClient:
             "entity": "customerContacts",
             "search": f"{filter} AND ative EQ 1",
             "fields": ", ".join(fields),
+            "sort": "lastChangeDate",
         }
 
         response = self.get_list(params)
@@ -79,6 +80,7 @@ class SigerClient:
             "entity": "customer",
             "search": filter,
             "fields": "name, code, longDescription, lastChangeDate, lastChangeTime",
+            "sort": "lastChangeDate",
         }
 
         response = self.get_list(params)

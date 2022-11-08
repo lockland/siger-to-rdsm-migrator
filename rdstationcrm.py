@@ -31,7 +31,7 @@ class RDStationCRMClient:
         logging.debug("Product Request PAYLOAD: {}".format(payload))
 
         if self.dry_run:
-            print(product)
+            print("Product", product)
             return {"_id": f"fake_id_{uuid.uuid4()}"}
 
         response = requests.post(self.url + "/products?token=" + self.token, json=payload)
@@ -56,7 +56,7 @@ class RDStationCRMClient:
         logging.debug("Product Request PAYLOAD: {}".format(payload))
 
         if self.dry_run:
-            print(product)
+            print("Product", product)
             return {"_id": f"fake_id_{uuid.uuid4()}"}
 
         response = requests.put(self.url + "/products/" + crm_id + "?token=" + self.token, json=payload)
@@ -80,7 +80,7 @@ class RDStationCRMClient:
         logging.debug("Organization Request PAYLOAD: {}".format(payload))
 
         if self.dry_run:
-            print(organization)
+            print("Organization", organization)
             return {"_id": f"fake_id_{uuid.uuid4()}"}
 
         response = requests.post(self.url + "/organizations?token=" + self.token, json=payload)
@@ -104,7 +104,7 @@ class RDStationCRMClient:
         logging.debug("Organization Request PAYLOAD: {}".format(payload))
 
         if self.dry_run:
-            print(organization)
+            print("Organization", organization)
             return {"_id": f"fake_id_{uuid.uuid4()}"}
 
         response = requests.put(self.url + "/organizations/" + crm_id + "?token=" + self.token, json=payload)
@@ -135,7 +135,7 @@ class RDStationCRMClient:
         logging.debug("Contact Request PAYLOAD: {}".format(payload))
 
         if self.dry_run:
-            print(contact)
+            print("Contact", contact)
             return {"_id": f"fake_id_{uuid.uuid4()}"}
 
         response = requests.post(self.url + "/contacts?token=" + self.token, json=payload)
@@ -166,7 +166,7 @@ class RDStationCRMClient:
         logging.debug("Contact Request PAYLOAD: {}".format(payload))
 
         if self.dry_run:
-            print(contact)
+            print("Contact", contact)
             return {"_id": f"fake_id_{uuid.uuid4()}"}
 
         response = requests.put(self.url + "/contacts/" + crm_id + "?token=" + self.token, json=payload)
