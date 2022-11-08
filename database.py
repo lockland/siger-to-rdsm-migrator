@@ -1,6 +1,7 @@
 import sqlite3
 import os
 import logging
+import datetime
 
 """
 https://www.sqlitetutorial.net/sqlite-python/sqlite-python-select/
@@ -44,8 +45,8 @@ class Sqlite:
         return self.connection.rollback()
 
     def register_processing_date(self, datetime):
-        logging.info("Registering process date")
         str_date = datetime.strftime("%Y-%m-%d %H:%M:%S")
+        logging.info(f"Registering process date {str_date}")
         self.cur.execute(f"REPLACE INTO system (id, processed_at) VALUES (1, '{datetime}')")
 
     def processed_at(self):
