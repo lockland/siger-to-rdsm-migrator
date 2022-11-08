@@ -5,9 +5,9 @@ import os
 import logging
 import argparse
 import sys
+import datetime
 from database import Sqlite
 from configparser import ConfigParser
-from datetime import datetime
 from siger import SigerClient
 from rdstationcrm import RDStationCRMClient
 from processors import *
@@ -30,7 +30,7 @@ def process_all_entities(siger_client, crm_client, db, process_flag, process_dat
 
 
 def main():
-    start_time = datetime.now()
+    start_time = datetime.datetime.now()
     parser = argparse.ArgumentParser()
 
     parser.add_argument(

@@ -1,9 +1,8 @@
 import logging
 import sqlite3
+import datetime
 
 from requests.exceptions import HTTPError
-
-FILTER_TEMPLATE = 'lastChangeDate GT "{}" AND lastChangeTime GT {}'
 
 
 def error_check(process_fn):
@@ -20,10 +19,20 @@ def error_check(process_fn):
 
 
 class Filter:
-    def __init__(self, database, datetime):
-        date, time = datetime or database.processed_at().fetchone()
-        self.filter = FILTER_TEMPLATE.format(date, time.replace(":", ""))
+
+    FILTER_TEMPLATE = '(lastChangeDate EQ "{}" AND lastChangeTime GT {}) OR lastChangeDate GTE "{}"'
+
+    def __init__(self, database, process_datetime):
+        date, time = process_datetime or database.processed_at().fetchone()
+        next_date = self.increment_days(date, days=1)
+        self.filter = self.FILTER_TEMPLATE.format(date, time.replace(":", ""), next_date)
         logging.info(f"Filter: {self.filter}")
+
+    def increment_days(self, date, days=0):
+        format = "%d/%m/%Y"
+        datetime_obj = datetime.datetime.strptime(date, format)
+        next_date = datetime_obj + datetime.timedelta(days=days)
+        return next_date.strftime(format)
 
     def __str__(self):
         return self.filter
@@ -35,8 +44,8 @@ class ProductProcessor:
         self.crm_client = crm_client
         self.db = database
 
-    def run(self, datetime=()):
-        siger_result = self.siger_client.get_products(Filter(self.db, datetime)).json()
+    def run(self, process_datetime=()):
+        siger_result = self.siger_client.get_products(Filter(self.db, process_datetime)).json()
 
         for product in siger_result["content"]:
             self.process(product)
@@ -61,8 +70,8 @@ class CustomerProcessor:
         self.crm_client = crm_client
         self.db = database
 
-    def run(self, datetime=()):
-        siger_result = self.siger_client.get_customers(Filter(self.db, datetime)).json()
+    def run(self, process_datetime=()):
+        siger_result = self.siger_client.get_customers(Filter(self.db, process_datetime)).json()
 
         for contact in siger_result["content"]:
             self.process(contact)
@@ -107,8 +116,8 @@ class OrganizationProcessor:
         self.crm_client = crm_client
         self.db = database
 
-    def run(self, datetime=()):
-        siger_result = self.siger_client.get_organizations(Filter(self.db, datetime)).json()
+    def run(self, process_datetime=()):
+        siger_result = self.siger_client.get_organizations(Filter(self.db, process_datetime)).json()
 
         for organization in siger_result["content"]:
             self.process(organization)
