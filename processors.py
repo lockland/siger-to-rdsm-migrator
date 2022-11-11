@@ -79,6 +79,10 @@ class CustomerProcessor:
 
     @error_check
     def process(self, contact):
+        if "." == contact["name"]:
+            logging.warning("Dirty result")
+            return
+
         res = self.db.execute(
             """
             SELECT c.customer_code, c.crm_id, org.crm_id as organization_id
