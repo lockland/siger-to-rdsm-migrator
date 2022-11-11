@@ -84,10 +84,14 @@ class CustomerProcessor:
             SELECT c.customer_code, c.crm_id, org.crm_id as organization_id
             FROM organizations as org
                 LEFT JOIN customers as c
-            WHERE org.id = ?
+                    ON (org.id == c.customer_code)
+            WHERE org.name = ? OR org.id = ?
             LIMIT 1
             """,
-            (contact["customer"]["code"],),
+            (
+                contact["customer"]["name"],
+                contact["customer"]["code"],
+            ),
         )
         data = res.fetchone()
 
@@ -132,12 +136,20 @@ class OrganizationProcessor:
 
         if id and crm_id:
             self.crm_client.update_organization(organization, crm_id)
+            self.db.execute(
+                "UPDATE organizations SET name = ? WHERE id = ?",
+                (
+                    organization["name"],
+                    organization["code"],
+                ),
+            )
         else:
             crm_organization = self.crm_client.create_organization(organization)
             self.db.execute(
-                "INSERT INTO organizations (id, crm_id) VALUES (?, ?)",
+                "INSERT INTO organizations (id, crm_id, name) VALUES (?, ?, ?)",
                 (
                     organization["code"],
                     crm_organization["_id"],
+                    organization["name"],
                 ),
             )

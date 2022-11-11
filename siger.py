@@ -48,6 +48,7 @@ class SigerClient:
 
         fields = [
             "customer.code",
+            "customer.name",
             "name",
             "email",
             "privateEmail",
@@ -79,7 +80,7 @@ class SigerClient:
             "organization": self.organization,
             "entity": "customer",
             "search": filter,
-            "fields": "name, code, longDescription, lastChangeDate, lastChangeTime",
+            "fields": "code, name, longDescription, lastChangeDate, lastChangeTime",
             "sort": "lastChangeDate",
         }
 

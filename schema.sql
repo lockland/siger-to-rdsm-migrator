@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS `customers` (
 CREATE TABLE IF NOT EXISTS `organizations` (
     id INTEGER NOT NULL,
     crm_id TEXT NOT NULL,
+    name TEXT NOT NULL,
     processed_at TEXT DEFAULT CURRENT_DATE,
     UNIQUE(id, crm_id)
 );
