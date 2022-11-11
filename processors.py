@@ -10,8 +10,9 @@ def error_check(process_fn):
         try:
             process_fn(ref, entity)
         except HTTPError as error:
+            response_json = error.response.json()
             logging.error("could not save entity on {}".format(ref.__class__.__name__))
-            logging.error(error)
+            logging.error(f"{error} ERRORS: {response_json['errors']}")
         except sqlite3.IntegrityError as error:
             pass
 
