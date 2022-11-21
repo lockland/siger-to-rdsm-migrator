@@ -55,7 +55,7 @@ def main():
         filename = config["LOG"]["FILENAME"]
 
     logging.basicConfig(
-        level=config["LOG"].getint("LEVEL"),
+        level=getattr(logging, config["LOG"]["LEVEL"].upper()),
         filename=filename,
         format="%(asctime)s <%(levelname)s>: %(message)s",
     )

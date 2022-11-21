@@ -1,12 +1,12 @@
 ; Levels
-; CRITICAL 50 
-; ERROR 40 
-; WARNING 30 
-; INFO 20 
-; DEBUG 10
+; CRITICAL
+; ERROR
+; WARNING
+; INFO
+; DEBUG
 ; default: ERROR
 [LOG]
-LEVEL = 10 
+LEVEL = debug
 
 ; use stdout to print on console output 
 FILENAME = stdout
