@@ -13,8 +13,6 @@ from rdstationcrm import RDStationCRMClient
 from processors import *
 
 DIR = os.path.dirname(__file__)
-DATABASE_PATH = f"./{DIR}/db.sqlite"
-CONFIG_FILE = f"./{DIR}/config.ini"
 
 
 def process_all_entities(siger_client, crm_client, db, process_flag, process_datetime):
@@ -29,7 +27,14 @@ def process_all_entities(siger_client, crm_client, db, process_flag, process_dat
     CustomerProcessor(siger_client, crm_client, db).run(process_datetime)
 
 
+def config_file_exists(file_path):
+    if not os.path.exists(file_path):
+        logging.error(f"config file [{file_path}] not found")
+        exit()
+
+
 def main():
+
     start_time = datetime.datetime.now()
     parser = argparse.ArgumentParser()
 
@@ -40,14 +45,16 @@ def main():
     )
 
     parser.add_argument("--all", help="process all entities sequentially", action="store_true")
-    parser.add_argument("--dry-run", help="Test mode to help debuging without alter any platform", action="store_true")
+    parser.add_argument("--dry-run", help="test mode to help debuging without alter any platform", action="store_true")
     parser.add_argument("--date", help="date to start processing example: 01/12/2022")
     parser.add_argument("--time", help="time to start processing example: 14:20:01")
+    parser.add_argument("--config", help="set config file path default: config.ini", default=f"{DIR}/config.ini")
 
     args = parser.parse_args()
 
+    config_file_exists(args.config)
     config = ConfigParser()
-    config.read(CONFIG_FILE)
+    config.read(args.config)
 
     if "stdout" == config["LOG"]["FILENAME"]:
         filename = None
@@ -60,9 +67,9 @@ def main():
         format="%(asctime)s <%(levelname)s>: %(message)s",
     )
 
-    logging.debug(f"Database path: {DATABASE_PATH}")
+    logging.debug(f"Database path: {DIR}/{config['DATABASE']['FILE_PATH']}")
 
-    db = Sqlite(DATABASE_PATH)
+    db = Sqlite(f"{DIR}/{config['DATABASE']['FILE_PATH']}")
     siger_client = SigerClient(config)
     crm_client = RDStationCRMClient(config)
 

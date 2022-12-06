@@ -19,3 +19,6 @@ ORGANIZATION = SCH
 [CRM]
 TOKEN =
 URL = https://crm.rdstation.com/api/v1
+
+[DATABASE]
+FILE_PATH = db.sqlite
