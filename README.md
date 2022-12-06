@@ -30,16 +30,20 @@ Com os passos anteriores executados podemos então rodar o programa.
 ```
 $ python main.py --help
 
-usage: main.py [-h] [--entity {products,customers,organizations}] [--all]
-               [--date DATE] [--time TIME]
+usage: main.py [-h]
+               [--entity {products,customers,organizations,organizations:customers}]
+               [--all] [--dry-run] [--date DATE] [--time TIME]
+               [--config CONFIG]
 
 optional arguments:
   -h, --help            show this help message and exit
-  --entity {products,customers,organizations}
+  --entity {products,customers,organizations,organizations:customers}
                         define which entity will be processed
   --all                 process all entities sequentially
+  --dry-run             test mode to help debuging without alter any platform
   --date DATE           date to start processing example: 01/12/2022
   --time TIME           time to start processing example: 14:20:01
+  --config CONFIG       set config file path default: config.ini
 ```
 
 Caso queria rodar a integração para apenas uma entidade pode-se utilizar o
@@ -66,3 +70,9 @@ de modificação pode-se utilizar o comando da seguinte forma:
 $ python main.py --entity <NOME DA ENTIDADE AQUI> --date '01/12/2022' --time '14:20:01'
 ```
 
+Caso queira rodar o comando para instancias de Siger diferentes, basta criar um novo
+arquivo de configuração (config.ini) e informar a configuração no arquivo `--config`
+
+```
+$ python main.py --all --config my_second_config.ini
+```
