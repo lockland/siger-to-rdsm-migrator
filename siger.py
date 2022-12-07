@@ -4,6 +4,8 @@ import logging
 
 
 class SigerClient:
+    NO_CONTENT_FILTER = "code EQ 0"
+
     def __init__(self, config):
         self.token = config["SIGER"]["TOKEN"]
         self.url = config["SIGER"]["URL"]
@@ -26,7 +28,7 @@ class SigerClient:
     def get_one(self, params):
         return requests.get(self.url + "/get-one", params=params, headers=self.headers)
 
-    def get_products(self, filter):
+    def get_products(self, filter=NO_CONTENT_FILTER):
         logging.info("Reading products from Siger")
 
         params = {
@@ -43,7 +45,7 @@ class SigerClient:
         response.raise_for_status()
         return response
 
-    def get_customers(self, filter):
+    def get_customers(self, filter=NO_CONTENT_FILTER):
         logging.info("Reading customerContacts from Siger")
 
         fields = [
@@ -73,7 +75,7 @@ class SigerClient:
         response.raise_for_status()
         return response
 
-    def get_organizations(self, filter):
+    def get_organizations(self, filter=NO_CONTENT_FILTER):
         logging.info("Reading customer(organizations) from Siger")
 
         params = {
