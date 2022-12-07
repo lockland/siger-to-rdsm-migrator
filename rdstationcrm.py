@@ -49,7 +49,7 @@ class RDStationCRMClient:
             "product": {
                 "name": product["description"],
                 "description": product["completeDescription"],
-                "base_price": product["acquisitionCost"] + 1000,
+                "base_price": product["acquisitionCost"],
             }
         }
 
