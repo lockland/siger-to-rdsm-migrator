@@ -9,12 +9,43 @@ class Payload(UserDict):
         return self.data
 
 class OrganizationPayload(Payload):
+    CUSTOM_FIELDS = {
+        "CNPJ/CPF": "6372980dc364f60017b983ca",
+        "ENQUADRAMENTO": "637298536d87db000b208ac5",
+        "CIDADE": "6388ddb2869400000c1a73af",
+        "UF": "637298dc6d87db000b208bb4",
+        "CODE": "63911c03ceffb900104dd425",
+        "TELEFONE_COMERCIAL": "63911d37a5ae57001cfcb0e2",
+        "TELEFONE_COMERCIAL2": "63911d529e6cdd000c7f8d6b",
+        "CELULAR": "63911d63ceffb9000c4dd50a",
+        "CODIGO_CLIENTE": "63911c03ceffb900104dd425",
+    }
 
     def __init__(self, organization):
+        """
+        Enquadramentos no CRM hoje
+            0	"Consumidor"
+            1	"RA4"
+            2	"RA3"
+            3	"RA2"
+            4	"RA1"
+        """
         self.data = {
             "organization": {
                 "name": organization["name"],
                 "resume": organization["longDescription"],
+                "organization_custom_fields": [
+                    {"custom_field_id": self.CUSTOM_FIELDS["CNPJ/CPF"], "value": organization["formattedCgc"]},
+                    {"custom_field_id": self.CUSTOM_FIELDS["CIDADE"], "value": organization["addressCity"]},
+                    {"custom_field_id": self.CUSTOM_FIELDS["UF"], "value": organization["addressState"]},
+                    {"custom_field_id": self.CUSTOM_FIELDS["TELEFONE_COMERCIAL"], "value": organization["phoneNumber"]},
+                    {
+                        "custom_field_id": self.CUSTOM_FIELDS["TELEFONE_COMERCIAL2"],
+                        "value": organization["phoneNumber2"],
+                    },
+                    {"custom_field_id": self.CUSTOM_FIELDS["CELULAR"], "value": organization["cellPhoneNumber"]},
+                    {"custom_field_id": self.CUSTOM_FIELDS["CODIGO_CLIENTE"], "value": organization["code"]},
+                ],
             }
         }
 

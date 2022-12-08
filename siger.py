@@ -78,11 +78,26 @@ class SigerClient:
     def get_organizations(self, filter=NO_CONTENT_FILTER):
         logging.info("Reading customer(organizations) from Siger")
 
+        fields = [
+            "code",
+            "name",
+            "cgc",
+            "formattedCgc",
+            "longDescription",
+            "phoneNumber",
+            "phoneNumber2",
+            "cellPhoneNumber",
+            "addressCity",
+            "addressState",
+            "lastChangeDate",
+            "lastChangeTime",
+        ]
+
         params = {
             "organization": self.organization,
             "entity": "customer",
             "search": filter,
-            "fields": "code, name, longDescription, lastChangeDate, lastChangeTime",
+            "fields": ", ".join(fields),
             "sort": "lastChangeDate",
         }
 
