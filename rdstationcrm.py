@@ -2,6 +2,47 @@ import requests
 import os
 import logging
 import uuid
+from collections import UserDict
+
+class Payload(UserDict):
+    def asdict(self):
+        return self.data
+
+class OrganizationPayload(Payload):
+
+    def __init__(self, organization):
+        self.data = {
+            "organization": {
+                "name": organization["name"],
+                "resume": organization["longDescription"],
+            }
+        }
+
+class ContactPayload(Payload):
+    def __init__(self, contact, organization_id):
+        emails = [{"email": value} for value in contact.values() if "@" in str(value)]
+
+        self.data = {
+            "contact": {
+                "name": contact["name"],
+                "organization_id": organization_id,
+                "emails": emails,
+                "phones": [
+                    {"phone": contact["cellPhoneNumber"]},
+                    {"phone": contact["phoneNumber"]},
+                ],
+            }
+        }
+
+class ProductPayload(Payload):
+    def __init__(self, product):
+        self.data = {
+            "product": {
+                "name": product["description"],
+                "description": product["completeDescription"],
+                "base_price": product["acquisitionCost"],
+            }
+        }
 
 
 class RDStationCRMClient:
@@ -20,13 +61,7 @@ class RDStationCRMClient:
     def create_product(self, product):
         logging.info("Creating product [{}] on CRM".format(product["description"]))
 
-        payload = {
-            "product": {
-                "name": product["description"],
-                "description": product["completeDescription"],
-                "base_price": product["acquisitionCost"],
-            }
-        }
+        payload = ProductPayload(product).asdict()
 
         logging.debug("Product Request PAYLOAD: {}".format(payload))
 
@@ -45,13 +80,7 @@ class RDStationCRMClient:
     def update_product(self, product, crm_id):
         logging.info("Updating product [{}] on CRM".format(product["description"]))
 
-        payload = {
-            "product": {
-                "name": product["description"],
-                "description": product["completeDescription"],
-                "base_price": product["acquisitionCost"],
-            }
-        }
+        payload = ProductPayload(product).asdict()
 
         logging.debug("Product Request PAYLOAD: {}".format(payload))
 
@@ -70,12 +99,7 @@ class RDStationCRMClient:
     def create_organization(self, organization):
         logging.info("Creating organization [{}] on CRM".format(organization["name"]))
 
-        payload = {
-            "organization": {
-                "name": organization["name"],
-                "resume": organization["longDescription"],
-            }
-        }
+        payload = OrganizationPayload(organization).asdict()
 
         logging.debug("Organization Request PAYLOAD: {}".format(payload))
 
@@ -94,12 +118,7 @@ class RDStationCRMClient:
     def update_organization(self, organization, crm_id):
         logging.info("Updating organization [{}] on CRM".format(organization["name"]))
 
-        payload = {
-            "organization": {
-                "name": organization["name"],
-                "resume": organization["longDescription"],
-            }
-        }
+        payload = OrganizationPayload(organization).asdict()
 
         logging.debug("Organization Request PAYLOAD: {}".format(payload))
 
@@ -118,19 +137,7 @@ class RDStationCRMClient:
     def create_contact(self, contact, organization_id):
         logging.info("Creating contact [{}] on CRM".format(contact["name"]))
 
-        emails = [{"email": value} for value in contact.values() if "@" in str(value)]
-
-        payload = {
-            "contact": {
-                "name": contact["name"],
-                "organization_id": organization_id,
-                "emails": emails,
-                "phones": [
-                    {"phone": contact["cellPhoneNumber"]},
-                    {"phone": contact["phoneNumber"]},
-                ],
-            }
-        }
+        payload = ContactPayload(contact, organization_id).asdict()
 
         logging.debug("Contact Request PAYLOAD: {}".format(payload))
 
@@ -149,19 +156,7 @@ class RDStationCRMClient:
     def update_contact(self, contact, crm_id, organization_id):
         logging.info("Updating contact [{}] on CRM".format(contact["name"]))
 
-        emails = [{"email": value} for value in contact.values() if "@" in str(value)]
-
-        payload = {
-            "contact": {
-                "name": contact["name"],
-                "contact_id": organization_id,
-                "emails": emails,
-                "phones": [
-                    {"phone": contact["cellPhoneNumber"]},
-                    {"phone": contact["phoneNumber"]},
-                ],
-            }
-        }
+        payload = ContactPayload(contact, organization_id).asdict()
 
         logging.debug("Contact Request PAYLOAD: {}".format(payload))
 
