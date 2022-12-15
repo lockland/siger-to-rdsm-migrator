@@ -24,6 +24,7 @@ parser.add_argument(
 
 parser.add_argument("--all", help="process all entities sequentially", action="store_true")
 parser.add_argument("--dry-run", help="test mode to help debuging without alter any platform", action="store_true")
+parser.add_argument("--update-funil", help="move sold oportunities on CRM to the final stage", action="store_true")
 parser.add_argument("--date", help="date to start processing example: 01/12/2022")
 parser.add_argument("--time", help="time to start processing example: 14:20:01")
 parser.add_argument("--config", help="set config file path default: config.ini", default=f"{DIR}/config.ini")
@@ -76,6 +77,11 @@ def main():
     if args.dry_run:
         db.dry_run_mode()
         crm_client.dry_run_mode()
+
+    if args.update_funil:
+        crm_client.ping()
+        print("Updating Funil")
+        exit()
 
     siger_client.ping()
     crm_client.ping()
