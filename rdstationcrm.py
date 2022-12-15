@@ -231,9 +231,7 @@ class RDStationCRMClient:
         logging.info("Moving deal to FECHAMENTO stage [{}] on CRM".format(deal["name"]))
 
         payload = {
-            "deal": {
-                "deal_stage_id": deal_stage_id,
-            }
+            "deal_stage_id": deal_stage_id,
         }
 
         logging.debug("Deal Request PAYLOAD: {}".format(payload))
