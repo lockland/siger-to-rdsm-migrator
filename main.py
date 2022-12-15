@@ -12,11 +12,26 @@ from siger import SigerClient
 from rdstationcrm import RDStationCRMClient
 from processors import *
 
-DIR = os.path.dirname(__file__)
+DIR = os.path.realpath(os.path.dirname(__file__))
 
+parser = argparse.ArgumentParser()
 
-def process_all_entities(siger_client, crm_client, db, process_flag, process_datetime):
-    res = "y" if process_flag else input("Do you really want to import all entities? (N/y)")
+parser.add_argument(
+    "--entity",
+    help="define which entity will be processed",
+    choices=["products", "customers", "organizations", "organizations:customers"],
+)
+
+parser.add_argument("--all", help="process all entities sequentially", action="store_true")
+parser.add_argument("--dry-run", help="test mode to help debuging without alter any platform", action="store_true")
+parser.add_argument("--date", help="date to start processing example: 01/12/2022")
+parser.add_argument("--time", help="time to start processing example: 14:20:01")
+parser.add_argument("--config", help="set config file path default: config.ini", default=f"{DIR}/config.ini")
+
+args = parser.parse_args()
+
+def process_all_entities(siger_client, crm_client, db, process_datetime):
+    res = "y" if args.all else input("Do you really want to import all entities? (N/y)")
 
     if "y" != res.lower():
         exit()
@@ -36,21 +51,6 @@ def config_file_exists(file_path):
 def main():
 
     start_time = datetime.datetime.now()
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument(
-        "--entity",
-        help="define which entity will be processed",
-        choices=["products", "customers", "organizations", "organizations:customers"],
-    )
-
-    parser.add_argument("--all", help="process all entities sequentially", action="store_true")
-    parser.add_argument("--dry-run", help="test mode to help debuging without alter any platform", action="store_true")
-    parser.add_argument("--date", help="date to start processing example: 01/12/2022")
-    parser.add_argument("--time", help="time to start processing example: 14:20:01")
-    parser.add_argument("--config", help="set config file path default: config.ini", default=f"{DIR}/config.ini")
-
-    args = parser.parse_args()
 
     config_file_exists(args.config)
     config = ConfigParser()
@@ -92,7 +92,7 @@ def main():
         OrganizationProcessor(siger_client, crm_client, db).run(process_datetime)
         CustomerProcessor(siger_client, crm_client, db).run(process_datetime)
     else:
-        process_all_entities(siger_client, crm_client, db, args.all, process_datetime)
+        process_all_entities(siger_client, crm_client, db, process_datetime)
 
     db.register_processing_date(start_time)
     db.close()
