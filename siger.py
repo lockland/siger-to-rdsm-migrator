@@ -89,6 +89,7 @@ class SigerClient:
             "cellPhoneNumber",
             "addressCity",
             "addressState",
+            "concept",
             "lastChangeDate",
             "lastChangeTime",
         ]

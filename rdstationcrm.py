@@ -4,9 +4,11 @@ import logging
 import uuid
 from collections import UserDict
 
+
 class Payload(UserDict):
     def asdict(self):
         return self.data
+
 
 class OrganizationPayload(Payload):
     CUSTOM_FIELDS = {
@@ -21,15 +23,15 @@ class OrganizationPayload(Payload):
         "CODIGO_CLIENTE": "63911c03ceffb900104dd425",
     }
 
+    CONCEPTS = {
+        6: "RA1",
+        7: "RA2",
+        8: "RA3",
+        14: "RA4",
+        13: "Consumidor",
+    }
+
     def __init__(self, organization):
-        """
-        Enquadramentos no CRM hoje
-            0	"Consumidor"
-            1	"RA4"
-            2	"RA3"
-            3	"RA2"
-            4	"RA1"
-        """
         self.data = {
             "organization": {
                 "name": organization["name"],
@@ -39,15 +41,20 @@ class OrganizationPayload(Payload):
                     {"custom_field_id": self.CUSTOM_FIELDS["CIDADE"], "value": organization["addressCity"]},
                     {"custom_field_id": self.CUSTOM_FIELDS["UF"], "value": organization["addressState"]},
                     {"custom_field_id": self.CUSTOM_FIELDS["TELEFONE_COMERCIAL"], "value": organization["phoneNumber"]},
+                    {"custom_field_id": self.CUSTOM_FIELDS["CELULAR"], "value": organization["cellPhoneNumber"]},
+                    {"custom_field_id": self.CUSTOM_FIELDS["CODIGO_CLIENTE"], "value": organization["code"]},
                     {
                         "custom_field_id": self.CUSTOM_FIELDS["TELEFONE_COMERCIAL2"],
                         "value": organization["phoneNumber2"],
                     },
-                    {"custom_field_id": self.CUSTOM_FIELDS["CELULAR"], "value": organization["cellPhoneNumber"]},
-                    {"custom_field_id": self.CUSTOM_FIELDS["CODIGO_CLIENTE"], "value": organization["code"]},
+                    {
+                        "custom_field_id": self.CUSTOM_FIELDS["ENQUADRAMENTO"],
+                        "value": self.CONCEPTS[organization["concept"]],
+                    },
                 ],
             }
         }
+
 
 class ContactPayload(Payload):
     def __init__(self, contact, organization_id):
@@ -64,6 +71,7 @@ class ContactPayload(Payload):
                 ],
             }
         }
+
 
 class ProductPayload(Payload):
     def __init__(self, product):
