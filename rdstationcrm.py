@@ -49,7 +49,7 @@ class OrganizationPayload(Payload):
                     },
                     {
                         "custom_field_id": self.CUSTOM_FIELDS["ENQUADRAMENTO"],
-                        "value": self.CONCEPTS[organization["concept"]],
+                        "value": self.CONCEPTS.get(organization["concept"]),
                     },
                 ],
             }
