@@ -31,6 +31,7 @@ parser.add_argument("--config", help="set config file path default: config.ini",
 
 args = parser.parse_args()
 
+
 def process_all_entities(siger_client, crm_client, db, process_datetime):
     res = "y" if args.all else input("Do you really want to import all entities? (N/y)")
 
@@ -74,19 +75,19 @@ def main():
     siger_client = SigerClient(config)
     crm_client = RDStationCRMClient(config)
 
+    process_datetime = () if not (args.date and args.time) else (args.date, args.time)
+
     if args.dry_run:
         db.dry_run_mode()
         crm_client.dry_run_mode()
 
     if args.update_funil:
         crm_client.ping()
-        print("Updating Funil")
+        DealsProcessor(crm_client).run(process_datetime)
         exit()
 
     siger_client.ping()
     crm_client.ping()
-
-    process_datetime = () if not (args.date and args.time) else (args.date, args.time)
 
     if "products" == args.entity:
         ProductProcessor(siger_client, crm_client, db).run(process_datetime)

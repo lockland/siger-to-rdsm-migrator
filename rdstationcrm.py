@@ -3,6 +3,7 @@ import os
 import logging
 import uuid
 from collections import UserDict
+import datetime
 
 
 class Payload(UserDict):
@@ -207,6 +208,44 @@ class RDStationCRMClient:
 
         result = response.json()
         logging.debug("Response from CRM contact API: {}".format(result))
+
+        response.raise_for_status()
+        return result
+
+    def get_won_deals(self, date=""):
+        logging.info("Getting won deals")
+
+        start_date = date if date else datetime.datetime.now().strftime("%Y-%m-%d")
+
+        response = requests.get(
+            self.url + "/deals?token=" + self.token + "&win=true&closed_at_period=true&start_date=" + start_date
+        )
+
+        result = response.json()
+        logging.debug("Response from CRM deals API: {}".format(result))
+
+        response.raise_for_status()
+        return result
+
+    def move_deal_to_stage(self, deal, deal_stage_id):
+        logging.info("Moving deal to FECHAMENTO stage [{}] on CRM".format(deal["name"]))
+
+        payload = {
+            "deal": {
+                "deal_stage_id": deal_stage_id,
+            }
+        }
+
+        logging.debug("Deal Request PAYLOAD: {}".format(payload))
+
+        if self.dry_run:
+            print("Deal", deal)
+            return {"_id": deal["_id"]}
+
+        response = requests.put(self.url + "/deals/" + deal["_id"] + "?token=" + self.token, json=payload)
+
+        result = response.json()
+        logging.debug("Response from CRM deal API: {}".format(result))
 
         response.raise_for_status()
         return result

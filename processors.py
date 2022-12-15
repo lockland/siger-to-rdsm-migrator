@@ -157,3 +157,29 @@ class OrganizationProcessor:
                     organization["name"],
                 ),
             )
+
+
+class DealsProcessor:
+    FECHAMENTO_STAGE_ID = "63729c58dd7c670022ec94c4"
+
+    def __init__(self, crm_client):
+        self.crm_client = crm_client
+
+    def run(self, process_datetime=()):
+        start_date = ""
+
+        if process_datetime:
+            start_date = datetime.datetime.strptime(process_datetime[0], "%d/%m/%Y").strftime("%Y-%m-%d")
+
+        result = self.crm_client.get_won_deals(start_date)
+        deals = self.filter_deals_on_last_stage(result["deals"])
+
+        for deal in deals:
+            self.process(deal)
+
+    @error_check
+    def process(self, deal):
+        self.crm_client.move_deal_to_stage(deal, self.FECHAMENTO_STAGE_ID)
+
+    def filter_deals_on_last_stage(self, api_result):
+        return [deal for deal in api_result if deal["deal_stage"]["id"] != self.FECHAMENTO_STAGE_ID]
