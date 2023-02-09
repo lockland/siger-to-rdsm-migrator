@@ -14,7 +14,6 @@ class Payload(UserDict):
 class OrganizationPayload(Payload):
     CUSTOM_FIELDS = {
         "CNPJ/CPF": "6372980dc364f60017b983ca",
-        "ENQUADRAMENTO": "637298536d87db000b208ac5",
         "CIDADE": "6388ddb2869400000c1a73af",
         "UF": "637298dc6d87db000b208bb4",
         "CODE": "63911c03ceffb900104dd425",
@@ -37,6 +36,7 @@ class OrganizationPayload(Payload):
             "organization": {
                 "name": organization["name"],
                 "resume": organization["longDescription"],
+                "organization_segments": [self.CONCEPTS.get(organization["concept"])],
                 "organization_custom_fields": [
                     {"custom_field_id": self.CUSTOM_FIELDS["CNPJ/CPF"], "value": organization["formattedCgc"]},
                     {"custom_field_id": self.CUSTOM_FIELDS["CIDADE"], "value": organization["addressCity"]},
@@ -47,10 +47,6 @@ class OrganizationPayload(Payload):
                     {
                         "custom_field_id": self.CUSTOM_FIELDS["TELEFONE_COMERCIAL2"],
                         "value": organization["phoneNumber2"],
-                    },
-                    {
-                        "custom_field_id": self.CUSTOM_FIELDS["ENQUADRAMENTO"],
-                        "value": self.CONCEPTS.get(organization["concept"]),
                     },
                 ],
             }
