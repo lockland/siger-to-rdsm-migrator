@@ -90,6 +90,9 @@ class SigerClient:
             "addressCity",
             "addressState",
             "concept",
+            "representative.code",
+            "representative.description",
+            "representative.abbreviation",
             "lastChangeDate",
             "lastChangeTime",
         ]

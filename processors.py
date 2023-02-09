@@ -1,6 +1,7 @@
 import logging
 import sqlite3
 import datetime
+import re
 
 from requests.exceptions import HTTPError
 
@@ -127,6 +128,7 @@ class OrganizationProcessor:
 
     def run(self, process_datetime=()):
         siger_result = self.siger_client.get_organizations(Filter(self.db, process_datetime)).json()
+        self.users = self.crm_client.get_users()
 
         for organization in siger_result["content"]:
             self.process(organization)
@@ -138,8 +140,14 @@ class OrganizationProcessor:
 
         id, crm_id = data if data else (None, None)
 
+        representative_code = organization["representative"]["code"]
+        representative = next(
+            (user for user in self.users if re.search(f"\s?{representative_code}\s?-", user["name"])),
+            None,
+        )
+
         if id and crm_id:
-            self.crm_client.update_organization(organization, crm_id)
+            self.crm_client.update_organization(organization, crm_id, representative)
             self.db.execute(
                 "UPDATE organizations SET name = ? WHERE id = ?",
                 (
@@ -148,7 +156,7 @@ class OrganizationProcessor:
                 ),
             )
         else:
-            crm_organization = self.crm_client.create_organization(organization)
+            crm_organization = self.crm_client.create_organization(organization, representative)
             self.db.execute(
                 "INSERT INTO organizations (id, crm_id, name) VALUES (?, ?, ?)",
                 (

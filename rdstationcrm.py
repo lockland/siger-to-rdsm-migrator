@@ -31,7 +31,7 @@ class OrganizationPayload(Payload):
         13: "Consumidor",
     }
 
-    def __init__(self, organization):
+    def __init__(self, organization, representative=None):
         self.data = {
             "organization": {
                 "name": organization["name"],
@@ -51,6 +51,9 @@ class OrganizationPayload(Payload):
                 ],
             }
         }
+
+        if representative:
+            self.data["organization"]["user_id"] = representative["_id"]
 
 
 class ContactPayload(Payload):
@@ -132,10 +135,10 @@ class RDStationCRMClient:
         response.raise_for_status()
         return result
 
-    def create_organization(self, organization):
+    def create_organization(self, organization, representative=None):
         logging.info("Creating organization [{}] on CRM".format(organization["name"]))
 
-        payload = OrganizationPayload(organization).asdict()
+        payload = OrganizationPayload(organization, representative).asdict()
 
         logging.debug("Organization Request PAYLOAD: {}".format(payload))
 
@@ -151,10 +154,10 @@ class RDStationCRMClient:
         response.raise_for_status()
         return result
 
-    def update_organization(self, organization, crm_id):
+    def update_organization(self, organization, crm_id, representative=None):
         logging.info("Updating organization [{}] on CRM".format(organization["name"]))
 
-        payload = OrganizationPayload(organization).asdict()
+        payload = OrganizationPayload(organization, representative).asdict()
 
         logging.debug("Organization Request PAYLOAD: {}".format(payload))
 
@@ -243,3 +246,14 @@ class RDStationCRMClient:
 
         response.raise_for_status()
         return result
+
+    def get_users(self):
+        logging.info("Reading all users from CRM")
+
+        response = requests.get(self.url + "/users?token=" + self.token)
+
+        result = response.json()
+        logging.debug("Response from CRM users API: {}".format(result))
+
+        response.raise_for_status()
+        return result["users"]
