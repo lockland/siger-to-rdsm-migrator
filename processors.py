@@ -1,7 +1,6 @@
 import logging
 import sqlite3
 import datetime
-import re
 
 from requests.exceptions import HTTPError
 
@@ -139,12 +138,7 @@ class OrganizationProcessor:
         data = res.fetchone()
 
         id, crm_id = data if data else (None, None)
-
-        representative_code = organization["representative"]["code"]
-        representative = next(
-            (user for user in self.users if re.search(f"\s?{representative_code}\s?-", user["name"])),
-            None,
-        )
+        representative = self.find_crm_representative(organization["representative"])
 
         if id and crm_id:
             self.crm_client.update_organization(organization, crm_id, representative)
@@ -165,6 +159,10 @@ class OrganizationProcessor:
                     organization["name"],
                 ),
             )
+
+    def find_crm_representative(self, representative=None):
+        if representative:
+            return next((user for user in self.users if representative["email"] == user["email"]), None)
 
 
 class DealsProcessor:

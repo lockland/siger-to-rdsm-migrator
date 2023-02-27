@@ -91,8 +91,7 @@ class SigerClient:
             "addressState",
             "concept",
             "representative.code",
-            "representative.description",
-            "representative.abbreviation",
+            "representative.email",
             "lastChangeDate",
             "lastChangeTime",
         ]
