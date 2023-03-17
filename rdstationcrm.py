@@ -118,6 +118,7 @@ class RDStationCRMClient:
 
     def update_product(self, product, crm_id):
         logging.info("Updating product [{}] on CRM".format(product["description"]))
+        logging.debug("FUNC PARAMS: {}".format(self.filter_used_args(locals())))
 
         payload = ProductPayload(product).asdict()
 
@@ -156,6 +157,7 @@ class RDStationCRMClient:
 
     def update_organization(self, organization, crm_id, representative=None):
         logging.info("Updating organization [{}] on CRM".format(organization["name"]))
+        logging.debug("FUNC PARAMS: {}".format(self.filter_used_args(locals())))
 
         payload = OrganizationPayload(organization, representative).asdict()
 
@@ -194,6 +196,7 @@ class RDStationCRMClient:
 
     def update_contact(self, contact, crm_id, organization_id):
         logging.info("Updating contact [{}] on CRM".format(contact["name"]))
+        logging.debug("FUNC PARAMS: {}".format(self.filter_used_args(locals())))
 
         payload = ContactPayload(contact, organization_id).asdict()
 
@@ -257,3 +260,7 @@ class RDStationCRMClient:
 
         response.raise_for_status()
         return result["users"]
+
+    def filter_used_args(self, args):
+        args.pop("self")
+        return args
