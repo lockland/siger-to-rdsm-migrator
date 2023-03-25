@@ -170,7 +170,10 @@ class RDStationCRMClient:
         response = requests.put(self.url + "/organizations/" + crm_id + "?token=" + self.token, json=payload)
 
         result = response.json()
-        logging.debug("Response from CRM organization API: {}".format(result))
+
+        log_object = result.copy()
+        del log_object["organization_segments"]
+        logging.debug("Response from CRM organization API: {}".format(log_object))
 
         response.raise_for_status()
         return result
